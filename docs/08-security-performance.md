@@ -1,0 +1,49 @@
+# Security and performance review
+
+## 1. Security
+
+### Findings and actions
+
+| Area                       | Prototype                                                                        | Now                                                                                                                                                                                                    | Status                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Dependency vulnerabilities | `npm audit --omit=dev`: 15 (13 high)                                             | `npm audit` (all deps, incl. dev): **0**                                                                                                                                                               | Fixed (Vitest upgraded to 4 to clear dev-only criticals)                                                               |
+| Authentication             | Password hash and check in the browser bundle; `sessionStorage` flag             | Check moved behind the API boundary (still the in-browser mock server, so **still not real security**); token in `sessionStorage`; any 401 ends the session; route guard on every page                 | **Open — release blocker for real client data.** Needs a server-side identity provider (see `05-data-contracts.md` §5) |
+| Authorisation              | Single user; nothing enforced                                                    | Unchanged. The UI hides nothing by role                                                                                                                                                                | Open — must be enforced by the backend, never by the UI                                                                |
+| XSS                        | No `dangerouslySetInnerHTML`; markdown built as React nodes; export HTML escaped | Same, plus: printable report via Blob URL (no `document.write`); strict CSP (`script-src 'self'` + one hash, no `unsafe-eval`, no `unsafe-inline` scripts); Zod runs `jitless` so nothing needs `eval` | Verified (0 CSP violations on a production build)                                                                      |
+| CSV injection              | Guarded                                                                          | Same guard, unit-tested                                                                                                                                                                                | Verified                                                                                                               |
+| Clickjacking               | —                                                                                | `frame-ancestors 'none'` + `X-Frame-Options: DENY`                                                                                                                                                     | Configured (`deploy/`, `public/_headers`, `vite preview`)                                                              |
+| Sensitive data display     | Blurred only (readable by screen readers / DOM)                                  | Hidden values not rendered; reveal audited server-side before showing                                                                                                                                  | Fixed                                                                                                                  |
+| Untrusted data             | Cast with `as`                                                                   | Every response and request validated with Zod                                                                                                                                                          | Fixed                                                                                                                  |
+| Secrets in config          | `.env` with publishable Supabase key                                             | No secrets; `env.ts` documents that every `VITE_` value is public                                                                                                                                      | OK                                                                                                                     |
+| Browser storage            | Session flag, sidebar state                                                      | Session token (`sessionStorage`), theme, sidebar, settings toggles (`localStorage`); no client data stored                                                                                             | OK (prefer `HttpOnly` cookie once a backend exists)                                                                    |
+| Search indexing            | `robots.txt` allowed all                                                         | `Disallow: /`, `noindex` meta and header                                                                                                                                                               | Fixed                                                                                                                  |
+| Third-party requests       | Google Fonts at runtime                                                          | Fonts self-hosted; no third-party requests                                                                                                                                                             | Fixed                                                                                                                  |
+| Source maps                | Not built                                                                        | Built `hidden` (not referenced); nginx example refuses `*.map`                                                                                                                                         | Policy set                                                                                                             |
+| CSRF                       | N/A (no backend)                                                                 | Bearer-token API is not CSRF-exposed; if moving to cookies, use `SameSite=Strict` + CSRF token                                                                                                         | Note for backend                                                                                                       |
+| Audit trail                | Written by UI code                                                               | Written by the server for every audited action (UI can't skip it)                                                                                                                                      | Improved; some actions still unaudited (as in the prototype) — see `10-…`                                              |
+
+## 2. Performance
+
+### Bundle (production build, `npm run build`)
+
+|                              | Prototype                                  | Now                                                                                                  |
+| ---------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Entry chunk                  | 662 kB (198 kB gzip), one file             | 333 kB (108 kB gzip) + cacheable vendor chunks: react 99 kB, radix 124 kB, query/zod 127 kB          |
+| Total JS + CSS on first load | ~ 200 kB gzip (+ Google Fonts)             | 226 kB gzip (733 kB raw)                                                                             |
+| Per-page chunks              | Lazy pages                                 | Lazy pages (2–32 kB each); mock server + sample data in its own lazy 64 kB chunk                     |
+| Fonts                        | Google Fonts (render-blocking third party) | Self-hosted latin subsets (Inter 48 kB, latin-ext 85 kB loaded only if needed, JetBrains Mono 40 kB) |
+| Single-file build            | 2.19 MB (`K2_Prototype_v2.html`)           | 1.29 MB                                                                                              |
+
+First-load size is ~10 % larger than the prototype: Zod runtime validation (~15 kB gzip) and React 19 account for most of it. In exchange the vendor chunks cache across releases, so returning visitors download only changed app chunks. No main-chunk size warning.
+
+### Runtime
+
+- Server data cached by TanStack Query (30 s stale time; no refetch on window focus); a mutation invalidates only the queries it affects.
+- The prototype's single context re-rendered every consumer on any change; now each page subscribes only to the queries it uses.
+- Expensive derived data (Control Center queue, analytics, filters) is memoised on the data it depends on; nothing else is memoised.
+- Requests are cancelled when a page unmounts (TanStack passes an `AbortSignal` through to the transport).
+- Lists are small (≤ 50 rows); virtualisation is not justified. Revisit if real data volumes grow (the list contract already has `meta.total`).
+
+### Not measured
+
+Core Web Vitals in the field (no deployed environment). Lighthouse was not run as part of this work; recommended after the first deployment.

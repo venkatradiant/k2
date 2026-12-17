@@ -1,0 +1,90 @@
+/*
+ * KII design tokens — the single source of truth for colour, radius and the
+ * sidebar palette. Values are HSL triplets consumed as hsl(var(--token)).
+ * Palette carried over unchanged from latest_KII_Prototype (KII mark palette,
+ * status colours tuned on 21 Oct for WCAG AA contrast on tinted tags).
+ */
+:root {
+  --background: 60 10% 96%;
+  --foreground: 210 4% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 4% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 4% 11%;
+
+  --primary: 21 80% 37%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 60 8% 92%;
+  --secondary-foreground: 220 3% 19%;
+  --muted: 60 8% 93%;
+  --muted-foreground: 216 3% 35%;
+  --accent: 24 86% 94%;
+  --accent-foreground: 210 4% 11%;
+  --destructive: 8 65% 41%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 60 3% 89%;
+  --input: 60 3% 60%;
+  --ring: 21 89% 45%;
+  --radius: 0.625rem;
+
+  --success: 154 48% 29%;
+  --success-foreground: 0 0% 100%;
+  --warning: 35 92% 28%;
+  --warning-foreground: 0 0% 100%;
+  --info: 211 50% 39%;
+  --info-foreground: 0 0% 100%;
+  --status-monitoring: 216 3% 35%;
+
+  /* Sidebar is ink in both themes */
+  --sidebar-background: 220 3% 19%;
+  --sidebar-foreground: 220 2% 75%;
+  --sidebar-primary: 21 89% 58%;
+  --sidebar-accent: 220 2% 25%;
+  --sidebar-border: 220 2% 25%;
+  --sidebar-ring: 21 89% 58%;
+
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+}
+
+.dark {
+  --background: 210 4% 9%;
+  --foreground: 60 5% 93%;
+  --card: 220 3% 13%;
+  --card-foreground: 60 5% 93%;
+  --popover: 220 3% 14%;
+  --popover-foreground: 60 5% 93%;
+  --primary: 21 89% 58%;
+  --primary-foreground: 210 4% 11%;
+  --secondary: 220 2% 18%;
+  --secondary-foreground: 60 5% 92%;
+  --muted: 220 2% 16%;
+  --muted-foreground: 220 3% 72%;
+  --accent: 220 2% 20%;
+  --accent-foreground: 60 5% 96%;
+  --destructive: 8 75% 66%;
+  --destructive-foreground: 210 4% 11%;
+  --border: 220 2% 22%;
+  --input: 220 2% 40%;
+  --ring: 21 89% 58%;
+
+  --success: 154 44% 50%;
+  --success-foreground: 210 4% 11%;
+  --warning: 39 88% 56%;
+  --warning-foreground: 210 4% 11%;
+  --info: 211 60% 64%;
+  --info-foreground: 210 4% 11%;
+  --status-monitoring: 220 2% 66%;
+
+  --sidebar-background: 210 4% 7%;
+  --sidebar-accent: 220 2% 16%;
+  --sidebar-border: 220 2% 16%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}

@@ -1,0 +1,118 @@
+@import './fonts.css';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+  /* Headings that receive focus after navigation should not show a ring. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-xl border border-border/80 bg-card shadow-surface;
+  }
+  .surface-interactive {
+    @apply rounded-xl border border-border/80 bg-card shadow-surface transition-[box-shadow,border-color] duration-150 hover:border-foreground/15 hover:shadow-raised;
+  }
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+  }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* relative: keeps visually-hidden (absolutely positioned) header labels inside the
+     table's scroll container, so they can't widen the page on small screens. */
+  .data-table {
+    @apply relative w-full text-sm;
+  }
+  .data-table thead th {
+    @apply h-10 whitespace-nowrap border-b border-border bg-muted/40 px-4 text-left text-2xs font-semibold uppercase tracking-[0.06em] text-muted-foreground;
+  }
+  .data-table tbody td {
+    @apply whitespace-nowrap border-b border-border/60 px-4 py-3 align-middle;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr[data-clickable='true'] {
+    @apply cursor-pointer transition-colors hover:bg-accent/60;
+  }
+  /* Row links stretch over the whole row so mouse users can click anywhere,
+     while keyboard and screen-reader users get one real link per row. */
+  .row-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .prose-chat {
+    @apply text-sm leading-relaxed;
+  }
+  .prose-chat > * + * {
+    @apply mt-2.5;
+  }
+  .prose-chat ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+  .prose-chat ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
+  .prose-chat strong {
+    @apply font-semibold text-foreground;
+  }
+  .prose-chat hr {
+    @apply my-3 border-border;
+  }
+  .prose-chat code {
+    @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+  }
+
+  .pulse-recording {
+    animation: pulse-recording 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-recording {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 hsl(var(--destructive) / 0.45);
+    }
+    50% {
+      box-shadow: 0 0 0 6px hsl(var(--destructive) / 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

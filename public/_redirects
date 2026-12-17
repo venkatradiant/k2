@@ -1,0 +1,2 @@
+# SPA fallback for static hosts that read a _redirects file: deep links load the app.
+/*    /index.html   200
